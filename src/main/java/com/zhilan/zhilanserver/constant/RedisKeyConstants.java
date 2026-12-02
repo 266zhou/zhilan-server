@@ -24,4 +24,7 @@ public final class RedisKeyConstants {
 
     /** 秒杀券详情缓存：cache:voucher:{id} */
     public static final String CACHE_VOUCHER_KEY = "cache:voucher:";
+
+    /** 限流 key 前缀：limit:{业务}:{维度标识} */
+    public static final String RATE_LIMIT_KEY = "limit:";
 }

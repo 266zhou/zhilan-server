@@ -51,7 +51,7 @@ public class VoucherOrderServiceImpl
         switch (result.intValue()) {
             case 1 -> throw new BusinessException(400,"您已经买过了，一人限购一张");
             case 2 -> throw new BusinessException(400,"手慢了，库存已售罄");
-            case 3 -> throw new BusinessException(400,"活动未开始或已结束");
+            case 3 -> throw new BusinessException(400,"活动未准备就绪");
             default -> {/* 0 = 成功，继续 */}
         }
 

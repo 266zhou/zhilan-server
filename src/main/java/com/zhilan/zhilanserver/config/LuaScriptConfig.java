@@ -17,4 +17,16 @@ public class LuaScriptConfig {
         script.setResultType(Long.class);
         return script;
     }
+
+    /**
+     * 滑动窗口限流脚本：
+     * @return 1 = 放行， 0 = 拒绝
+     */
+    @Bean
+    public DefaultRedisScript<Long> rateLimitScript() {
+        DefaultRedisScript<Long> script = new DefaultRedisScript<>();
+        script.setLocation(new ClassPathResource("lua/rate_limit.lua"));
+        script.setResultType(Long.class);
+        return script;
+    }
 }

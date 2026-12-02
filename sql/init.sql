@@ -59,11 +59,13 @@ CREATE TABLE `voucher_order` (
     `voucher_id`  BIGINT   NOT NULL COMMENT '优惠券id',
     `status`      TINYINT  NOT NULL DEFAULT 1 COMMENT '1未支付 2已支付 3已取消 4已退款',
     `version`     INT      NOT NULL DEFAULT 0 COMMENT '乐观锁版本号',
+    `active_flag` TINYINT  NULL     DEFAULT 1 COMMENT '1=有效订单 NULL=已失效（支持取消后重购）',
     `create_time` DATETIME DEFAULT  CURRENT_TIMESTAMP COMMENT '创建时间',
     `pay_time`    DATETIME DEFAULT  NULL COMMENT '支付时间',
     `update_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     PRIMARY KEY (`id`),
-    UNIQUE KEY `uk_user_voucher` (`user_id`,`voucher_id`),
+    -- 三列唯一索引：active_flag=1 占位保证一人一单，NULL 不占位允许取消后重购
+    UNIQUE KEY `uk_user_voucher` (`user_id`,`voucher_id`,`active_flag`),
     KEY `idx_voucher_id` (`voucher_id`)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '优惠券订单';
 
@@ -80,3 +82,22 @@ INSERT INTO `seckill_voucher`
 VALUES
     (1, '老王火锅 5 折券',  '限时秒杀，手慢无', 100, '2026-01-01 00:00:00', '2030-12-31 23:59:59', 4900, 5000, 1),
     (2, '星聚咖啡 8 折券',  '每日一杯',        50,  '2026-01-01 00:00:00', '2030-12-31 23:59:59', 2800, 700,  1);
+
+-- ============================================================
+-- 阶段 6：预约到店
+-- ============================================================
+DROP TABLE IF EXISTS `shop_booking`;
+CREATE TABLE `shop_booking` (
+                                `id`           BIGINT   NOT NULL AUTO_INCREMENT COMMENT '主键',
+                                `shop_id`      BIGINT   NOT NULL COMMENT '商家id',
+                                `user_id`      BIGINT   NOT NULL COMMENT '预约用户',
+                                `booking_time` DATETIME NOT NULL COMMENT '预约到店时间',
+                                `people`       INT      NOT NULL DEFAULT 1 COMMENT '人数',
+                                `remark`       VARCHAR(255) DEFAULT NULL COMMENT '备注',
+                                `status`       TINYINT  NOT NULL DEFAULT 1 COMMENT '1待确认 2已确认 3已取消 4已完成',
+                                `create_time`  DATETIME DEFAULT CURRENT_TIMESTAMP,
+                                `update_time`  DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                                PRIMARY KEY (`id`),
+                                KEY `idx_shop_id` (`shop_id`),
+                                KEY `idx_user_id` (`user_id`)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '到店预约';

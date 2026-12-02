@@ -77,3 +77,12 @@ logging:
 zhilan:
   order:
     timeout-minutes: 15   # 订单超时时长（分钟），测试时可改成 1
+  ai:
+    # 变量名要和 setx 设的一致
+    api-key: ${DEEPSEEK_API_KEY:}
+    # DeepSeek 的 OpenAI 兼容地址
+    base-url: https://api.deepseek.com/v1
+    # DeepSeek 支持 function calling 的模型
+    model: deepseek-chat
+    timeout-seconds: 60
+    memory-ttl-hours: 2
